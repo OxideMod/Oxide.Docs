@@ -1249,7 +1249,7 @@
       "Name": "OnItemCraftCancelled",
       "HookName": "OnItemCraftCancelled",
       "HookParameters": {
-        "itemCraftTask": "ItemCraftTask",
+        "obj": "ItemCraftTask",
         "instance": "ItemCrafter"
       },
       "ReturnBehavior": 0,
@@ -1262,7 +1262,7 @@
           "iID": "int"
         }
       },
-      "CodeAfterInjection": "//---\r\n\titemCraftTask.cancelled = true;\r\n\tif (owner == null)\r\n\t{\r\n\t\treturn true;\r\n\t}\r\n\tInterface.CallHook(\"OnItemCraftCancelled\", itemCraftTask, this);\r\n\towner.Command(\"note.craft_done\", itemCraftTask.taskUID, 0);\r\n\tif (itemCraftTask.takenItems != null && itemCraftTask.takenItems.Count > 0)\r\n\t{\r\n\t\tforeach (Item takenItem in itemCraftTask.takenItems)\r\n\t\t{\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (obj == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tqueue.Remove(obj);\r\n\tInterface.CallHook(\"OnItemCraftCancelled\", obj, this);\r\n\towner.Command(\"note.craft_done\", obj.taskUID, 0);\r\n\tif (obj.takenItems != null && obj.takenItems.Count > 0)\r\n\t{\r\n\t\tforeach (Item takenItem in obj.takenItems)\r\n\t\t{\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12284,7 +12284,7 @@
           "info": "HitInfo"
         }
       },
-      "CodeAfterInjection": "//---\r\n{\r\n\tif (xMarker == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnTreeMarkerHit\", this, info);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tTreeMarkerData treeMarkerData = PrefabAttribute.server.Find<TreeMarkerData>(prefabID);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n{\r\n\tif (xMarker == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnTreeMarkerHit\", this, info);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tTreeMarkerData treeMarkerData = PrefabAttribute.server.Find<TreeMarkerData>(base.prefabID);\r\n//---\r\n"
     },
     {
       "Type": 1,
@@ -13000,7 +13000,7 @@
           "codeEntered": "string"
         }
       },
-      "CodeAfterInjection": "public bool TryOpenWithCode(BasePlayer player, string codeEntered)\r\n{\r\n\tobject obj = Interface.CallHook(\"CanUnlock\", player, this, codeEntered);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tif (CodeEntryBlocked(player))\r\n//---\r\n"
+      "CodeAfterInjection": "public bool TryOpenWithCode(BasePlayer player, string codeEntered)\r\n{\r\n\tobject obj = Interface.CallHook(\"CanUnlock\", player, this, codeEntered);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tif (!player.CanInteract())\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -13339,7 +13339,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "private void RemoveSelfAuthorize(RPCMessage rpc)\r\n{\r\n\tif (rpc.player.CanInteract() && CanModifyAuth(rpc.player) && Interface.CallHook(\"OnCupboardDeauthorize\", this, rpc.player) == null)\r\n\t{\r\n\t\tauthorizedPlayers.Remove(rpc.player.userID);\r\n\t\tFacepunch.Rust.Analytics.Azure.OnEntityAuthChanged(this, rpc.player, authorizedPlayers, \"removed\", rpc.player.userID);\r\n\t\tUpdateMaxAuthCapacity();\r\n\t\tUpdatePrivilegeReceivers();\r\n//---\r\n"
+      "CodeAfterInjection": "private void RemoveSelfAuthorize(RPCMessage rpc)\r\n{\r\n\tif (rpc.player.CanInteract() && CanModifyAuth(rpc.player) && Interface.CallHook(\"OnCupboardDeauthorize\", this, rpc.player) == null && authorizedPlayers.Remove(rpc.player.userID))\r\n\t{\r\n\t\tFacepunch.Rust.Analytics.Azure.OnEntityAuthChanged(this, rpc.player, authorizedPlayers, \"removed\", rpc.player.userID);\r\n\t\tUpdateMaxAuthCapacity();\r\n\t\tUpdatePrivilegeReceivers(rpc.player.userID);\r\n\t\tSendNetworkUpdate();\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -13359,7 +13359,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "private void ClearList(RPCMessage rpc)\r\n{\r\n\tif (rpc.player.CanInteract() && CanModifyAuth(rpc.player) && Interface.CallHook(\"OnCupboardClearList\", this, rpc.player) == null)\r\n\t{\r\n\t\tauthorizedPlayers.Clear();\r\n\t\tUpdateMaxAuthCapacity();\r\n\t\tUpdatePrivilegeReceivers();\r\n\t\tSendNetworkUpdate();\r\n//---\r\n"
+      "CodeAfterInjection": "private void ClearList(RPCMessage rpc)\r\n{\r\n\tif (!rpc.player.CanInteract() || !CanModifyAuth(rpc.player) || Interface.CallHook(\"OnCupboardClearList\", this, rpc.player) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tusing PooledList<ulong> pooledList = Pool.Get<PooledList<ulong>>();\r\n\tpooledList.AddRange(authorizedPlayers);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -14865,7 +14865,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\nprivate void AddAuthorize(RPCMessage rpc)\r\n{\r\n\tif (rpc.player.CanInteract() && CanAdministrate(rpc.player))\r\n\t{\r\n\t\tulong num = rpc.read.UInt64();\r\n\t\tif (Interface.CallHook(\"IOnCupboardAuthorize\", num, rpc.player, this) == null)\r\n\t\t{\r\n\t\t\tAddPlayer(rpc.player, num);\r\n\t\t\tSendNetworkUpdate();\r\n\t\t}\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (!rpc.player.CanInteract() || !CanAdministrate(rpc.player))\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tulong num = rpc.read.UInt64();\r\n\tif (Interface.CallHook(\"IOnCupboardAuthorize\", num, rpc.player, this) == null)\r\n\t{\r\n\t\tif (AtMaxAuthCapacity())\r\n\t\t{\r\n\t\t\trpc.player.ShowToast(GameTip.Styles.Red_Normal, authLimitReachedPhrase, false);\r\n\t\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
