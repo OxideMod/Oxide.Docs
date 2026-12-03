@@ -56,7 +56,7 @@
           "sourcePlayer": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tif (itemContainer != null && itemContainer.onItemContentsChanged != null)\r\n\t{\r\n\t\titemContainer.onItemContentsChanged(item, arg2: false, sourcePlayer);\r\n\t}\r\n\tMarkDirty();\r\n\tInterface.CallHook(\"OnItemRemovedFromContainer\", this, item, sourcePlayer);\r\n\treturn true;\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (itemContainer != null && itemContainer.onItemContentsChanged != null)\r\n\t{\r\n\t\titemContainer.onItemContentsChanged(item, this, arg3: false, sourcePlayer);\r\n\t}\r\n\tMarkDirty();\r\n\tInterface.CallHook(\"OnItemRemovedFromContainer\", this, item, sourcePlayer);\r\n\treturn true;\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -78,7 +78,7 @@
           "sourcePlayer": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tItemContainer itemContainer = parent?.parent;\r\n\tif (itemContainer != null && itemContainer.onItemContentsChanged != null)\r\n\t{\r\n\t\titemContainer.onItemContentsChanged(item, arg2: true, sourcePlayer);\r\n\t}\r\n\tInterface.CallHook(\"OnItemAddedToContainer\", this, item, sourcePlayer);\r\n\treturn true;\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\tItemContainer itemContainer = parent?.parent;\r\n\tif (itemContainer != null && itemContainer.onItemContentsChanged != null)\r\n\t{\r\n\t\titemContainer.onItemContentsChanged(item, this, arg3: true, sourcePlayer);\r\n\t}\r\n\tInterface.CallHook(\"OnItemAddedToContainer\", this, item, sourcePlayer);\r\n\treturn true;\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -512,6 +512,7 @@
       "Type": 0,
       "Name": "OnStructureUpgrade",
       "HookName": "OnStructureUpgrade",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "BuildingBlock",
         "player": "BasePlayer",
@@ -522,13 +523,15 @@
       "TargetType": "BuildingBlock",
       "Category": "Structure",
       "MethodData": {
-        "MethodName": "DoUpgradeToGrade",
+        "MethodName": "TryUpgradeToGrade",
         "ReturnType": "void",
         "Arguments": {
-          "msg": "BaseEntity.RPCMessage"
+          "g": "ConstructionGrade",
+          "player": "BasePlayer",
+          "requireOwnedSkin": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\telse\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnStructureUpgrade\", this, msg.player, constructionGrade.gradeBase.type, constructionGrade.gradeBase.skin) != null || !CanAffordUpgrade(constructionGrade.gradeBase.type, constructionGrade.gradeBase.skin, msg.player))\r\n\t\t{\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tif (base.SecondsSinceAttacked < 30f)\r\n\t\t{\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\telse\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnStructureUpgrade\", this, player, g.gradeBase.type, g.gradeBase.skin) != null || !CanAffordUpgrade(g.gradeBase.type, g.gradeBase.skin, player))\r\n\t\t{\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tif (base.SecondsSinceAttacked < 30f)\r\n\t\t{\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -748,7 +751,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tSetNavMeshLinkEnabled(wantsOn: false);\r\n\t\t}\r\n\t\tFacepunch.Rust.Analytics.Azure.OnBaseInteract(rpc.player, this);\r\n\t\tStartCheckingForBlockages(isOpening: false);\r\n\t\tOnPlayerClosedDoor(rpc.player);\r\n\t\tInterface.CallHook(\"OnDoorClosed\", this, rpc.player);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tSetFlagLocal(Flags.Open, b: false);\r\n\t\tSendNetworkUpdateImmediate();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnBaseInteract(rpc.player, this);\r\n\t\tStartCheckingForBlockages(isOpening: false);\r\n\t\tOnPlayerClosedDoor(rpc.player);\r\n\t\tInterface.CallHook(\"OnDoorClosed\", this, rpc.player);\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -1262,7 +1265,7 @@
           "iID": "int"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tif (obj == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tqueue.Remove(obj);\r\n\tInterface.CallHook(\"OnItemCraftCancelled\", obj, this);\r\n\towner.Command(\"note.craft_done\", obj.taskUID, 0);\r\n\tif (obj.takenItems != null && obj.takenItems.Count > 0)\r\n\t{\r\n\t\tforeach (Item takenItem in obj.takenItems)\r\n\t\t{\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (obj == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tqueue.Remove(obj);\r\n\tInterface.CallHook(\"OnItemCraftCancelled\", obj, this);\r\n\towner.Command(\"note.craft_done\", obj.taskUID, 0);\r\n\tif (obj.takenItems != null && obj.takenItems.Count > 0)\r\n\t{\r\n\t\tItemContainer ownerBackpackContents = OwnerBackpackContents;\r\n\t\tforeach (Item takenItem in obj.takenItems)\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -2471,7 +2474,7 @@
           "AndWait": "bool"
         }
       },
-      "CodeAfterInjection": "private IEnumerator DoAutomatedSave(bool AndWait = false)\r\n{\r\n\tInterface.CallHook(\"OnServerSave\");\r\n\treturn new <DoAutomatedSave>d__32(0)\r\n\t{\r\n\t\t<>4__this = this,\r\n\t\tAndWait = AndWait\r\n\t};\r\n//---\r\n"
+      "CodeAfterInjection": "private IEnumerator DoAutomatedSave(bool AndWait = false)\r\n{\r\n\tInterface.CallHook(\"OnServerSave\");\r\n\treturn new <DoAutomatedSave>d__36(0)\r\n\t{\r\n\t\t<>4__this = this,\r\n\t\tAndWait = AndWait\r\n\t};\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -2906,24 +2909,6 @@
     },
     {
       "Type": 0,
-      "Name": "OnNpcAttack [BaseNpc]",
-      "HookName": "OnNpcAttack",
-      "HookParameters": {
-        "instance": "BaseNpc",
-        "AttackTarget": "BaseEntity"
-      },
-      "ReturnBehavior": 1,
-      "TargetType": "BaseNpc",
-      "Category": "NPC",
-      "MethodData": {
-        "MethodName": "StartAttack",
-        "ReturnType": "void",
-        "Arguments": {}
-      },
-      "CodeAfterInjection": "public virtual void StartAttack()\r\n{\r\n\tif ((bool)AttackTarget && AttackReady() && Interface.CallHook(\"OnNpcAttack\", this, AttackTarget) == null && !((AttackTarget.ServerPosition - ServerPosition).magnitude > AttackRange))\r\n\t{\r\n\t\tnextAttackTime = Time.realtimeSinceStartup + AttackRate;\r\n\t\tBaseCombatEntity combatTarget = CombatTarget;\r\n\t\tif ((bool)combatTarget)\r\n\t\t{\r\n//---\r\n"
-    },
-    {
-      "Type": 0,
       "Name": "OnMeleeAttack",
       "HookName": "OnMeleeAttack",
       "HookParameters": {
@@ -3169,7 +3154,7 @@
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\tSpawnPoint spawnPoint = ServerMgr.FindSpawnPoint(this, 0uL);\r\n\tif (Server.respawnAtDeathPosition && ServerCurrentDeathNote != null)\r\n\t{\r\n\t\tspawnPoint.pos = ServerCurrentDeathNote.worldPosition;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnPlayerRespawn\", this, spawnPoint);\r\n\tif (obj is SpawnPoint)\r\n\t{\r\n\t\tspawnPoint = (SpawnPoint)obj;\r\n\t}\r\n\tRespawnAt(spawnPoint.pos, spawnPoint.rot);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t}\r\n\telse if (playerTeam != null && playerTeam.usePartySpawn && spawnPoint.isProcedualSpawn && playerTeam.firstSpawnLocation == default(Vector3))\r\n\t{\r\n\t\tplayerTeam.firstSpawnLocation = spawnPoint.pos;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnPlayerRespawn\", this, spawnPoint);\r\n\tif (obj is SpawnPoint)\r\n\t{\r\n\t\tspawnPoint = (SpawnPoint)obj;\r\n\t}\r\n\tRespawnAt(spawnPoint.pos, spawnPoint.rot);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -3973,27 +3958,6 @@
     },
     {
       "Type": 0,
-      "Name": "IOnNpcTarget [BaseNpc]",
-      "HookName": "IOnNpcTarget",
-      "HookParameters": {
-        "instance": "BaseNpc",
-        "target": "BaseEntity"
-      },
-      "ReturnTypeOverwrite": "float",
-      "ReturnBehavior": 1,
-      "TargetType": "BaseNpc",
-      "Category": "NPC",
-      "MethodData": {
-        "MethodName": "GetWantsToAttack",
-        "ReturnType": "float",
-        "Arguments": {
-          "target": "BaseEntity"
-        }
-      },
-      "CodeAfterInjection": "public float GetWantsToAttack(BaseEntity target)\r\n{\r\n\tobject obj = Interface.CallHook(\"IOnNpcTarget\", this, target);\r\n\tif (obj is float)\r\n\t{\r\n\t\treturn (float)obj;\r\n\t}\r\n\treturn WantsToAttack(target);\r\n//---\r\n"
-    },
-    {
-      "Type": 0,
       "Name": "CanHackCrate",
       "HookName": "CanHackCrate",
       "HookParameters": {
@@ -4079,26 +4043,6 @@
         "Arguments": {}
       },
       "CodeAfterInjection": "public void SetWasDropped()\r\n{\r\n\twasDropped = true;\r\n\tInterface.CallHook(\"OnCrateDropped\", this);\r\n}\r\n\r\n"
-    },
-    {
-      "Type": 0,
-      "Name": "OnExperimentStart",
-      "HookName": "OnExperimentStart",
-      "HookParameters": {
-        "instance": "Workbench",
-        "player": "BasePlayer"
-      },
-      "ReturnBehavior": 1,
-      "TargetType": "Workbench",
-      "Category": "Player",
-      "MethodData": {
-        "MethodName": "RPC_BeginExperiment",
-        "ReturnType": "void",
-        "Arguments": {
-          "msg": "BaseEntity.RPCMessage"
-        }
-      },
-      "CodeAfterInjection": "//---\r\n\t{\r\n\t\tplayer.ChatMessage(\"You have already unlocked everything for this workbench tier.\");\r\n\t}\r\n\telse\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnExperimentStart\", this, player) != null)\r\n\t\t{\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tItem slot = base.inventory.GetSlot(0);\r\n\t\tif (slot != null)\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -5232,7 +5176,7 @@
           "packet": "Network.Message"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t{\r\n\t\tusing (ClientReady clientReady = packet.read.Proto<ClientReady>())\r\n\t\t{\r\n\t\t\tforeach (ClientReady.ClientInfo item in clientReady.clientInfo)\r\n\t\t\t{\r\n\t\t\t\tInterface.CallHook(\"OnPlayerSetInfo\", packet.connection, item.name, item.value);\r\n\t\t\t\tpacket.connection.info.Set(item.name, item.value);\r\n\t\t\t}\r\n\t\t\tpacket.connection.globalNetworking = clientReady.globalNetworking;\r\n\t\t\tpacket.connection.state = Network.Connection.State.Connected;\r\n\t\t\tconnectionQueue.JoinedGame(packet.connection);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t{\r\n\t\tusing (ClientReady clientReady = packet.read.Proto<ClientReady>())\r\n\t\t{\r\n\t\t\tforeach (ClientReady.ClientInfo item in clientReady.clientInfo)\r\n\t\t\t{\r\n\t\t\t\tInterface.CallHook(\"OnPlayerSetInfo\", packet.connection, item.name, item.value);\r\n\t\t\t\tpacket.connection.info.Set(item.name, item.value);\r\n\t\t\t}\r\n\t\t\tpacket.connection.globalNetworking = clientReady.globalNetworking;\r\n\t\t\tpacket.connection.characterAppearance = clientReady.characterAppearance;\r\n\t\t\tpacket.connection.state = Network.Connection.State.Connected;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -6338,7 +6282,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tBasePlayer player = msg.player;\r\n\tif (!HasValidDismountPosition(player))\r\n\t{\r\n\t\tInterface.CallHook(\"OnPlayerDismountFailed\", player, this);\r\n\t}\r\n\telse if (Interface.CallHook(\"OnPlayerWantsDismount\", player, this) == null && (!(player != null) || !player.IsRestrained))\r\n\t{\r\n\t\tAttemptDismount(player);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tInterface.CallHook(\"OnPlayerDismountFailed\", player, this);\r\n\t\t\tplayer.ShowToast(GameTip.Styles.Error, DismountBlockedPhrase, true);\r\n\t\t}\r\n\t}\r\n\telse if (Interface.CallHook(\"OnPlayerWantsDismount\", player, this) == null && (!(player != null) || !player.IsRestrained))\r\n\t{\r\n\t\tAttemptDismount(player);\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -6425,6 +6369,7 @@
       "Type": 0,
       "Name": "OnBuildingSplit",
       "HookName": "OnBuildingSplit",
+      "HookDescription": "",
       "HookParameters": {
         "oldBuilding": "BuildingManager.Building",
         "num": "uint"
@@ -6436,10 +6381,12 @@
         "MethodName": "Split",
         "ReturnType": "void",
         "Arguments": {
-          "oldBuilding": "BuildingManager.Building"
+          "oldBuilding": "BuildingManager.Building",
+          "removed": "DecayEntity",
+          "pieces": "List<BaseEntity.LinkPiece<BuildingBlock>>"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tBuilding largestSplit = null;\r\n\twhile (oldBuilding.HasBuildingBlocks())\r\n\t{\r\n\t\tBuildingBlock buildingBlock = oldBuilding.buildingBlocks[0];\r\n\t\tuint num = BuildingManager.server.NewBuildingID();\r\n\t\tInterface.CallHook(\"OnBuildingSplit\", oldBuilding, num);\r\n\t\tbuildingBlock.EntityLinkBroadcast(_AttachToBuildingCallback, num, onlyBuildingConnections: true);\r\n\t\tBuilding building = BuildingManager.server.GetBuilding(num);\r\n\t\tif (building != null)\r\n\t\t{\r\n\t\t\tobj.Add(building);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tif (piece.entities.Count == 0)\r\n\t\t{\r\n\t\t\tcontinue;\r\n\t\t}\r\n\t\tuint num = NewBuildingID();\r\n\t\tInterface.CallHook(\"OnBuildingSplit\", oldBuilding, num);\r\n\t\tBounds bounds = piece.entities[0].WorldSpaceBounds().ToBounds();\r\n\t\tforeach (BuildingBlock entity in piece.entities)\r\n\t\t{\r\n\t\t\tentity.AttachToBuilding(num);\r\n\t\t\tbounds.Encapsulate(entity.WorldSpaceBounds().ToBounds());\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -7542,7 +7489,7 @@
           "connection": "Network.Connection"
         }
       },
-      "CodeAfterInjection": "public BasePlayer SpawnNewPlayer(Connection connection)\r\n{\r\n\tRelationshipManager.PlayerTeam playerTeam = RelationshipManager.ServerInstance.FindPlayersTeam(connection.userid);\r\n\tBasePlayer.SpawnPoint spawnPoint = FindSpawnPoint(null, playerTeam?.teamID ?? 0);\r\n\tBasePlayer basePlayer = GameManager.server.CreateEntity(\"assets/prefabs/player/player.prefab\", spawnPoint.pos, spawnPoint.rot).ToPlayer();\r\n\tif (Interface.CallHook(\"OnPlayerSpawn\", basePlayer, connection) != null)\r\n\t{\r\n\t\treturn basePlayer;\r\n\t}\r\n\tbasePlayer.health = 0f;\r\n\tbasePlayer.lifestate = BaseCombatEntity.LifeState.Dead;\r\n//---\r\n"
+      "CodeAfterInjection": "public BasePlayer SpawnNewPlayer(Connection connection)\r\n{\r\n\tBasePlayer.SpawnPoint spawnPoint = FindSpawnPoint(null, 0uL);\r\n\tBasePlayer basePlayer = GameManager.server.CreateEntity(\"assets/prefabs/player/player.prefab\", spawnPoint.pos, spawnPoint.rot).ToPlayer();\r\n\tif (Interface.CallHook(\"OnPlayerSpawn\", basePlayer, connection) != null)\r\n\t{\r\n\t\treturn basePlayer;\r\n\t}\r\n\tbasePlayer.health = 0f;\r\n\tbasePlayer.lifestate = BaseCombatEntity.LifeState.Dead;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -7611,7 +7558,7 @@
           "forceServerSide": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tif (lifeStory != null)\r\n\t\t\t{\r\n\t\t\t\tnum += Mathf.Clamp(Mathf.FloorToInt(lifeStory.secondsAlive / 180f), 0, 20);\r\n\t\t\t}\r\n\t\t\tcomponent2.containedItems.Add(new ItemAmount(ItemManager.FindItemDefinition(\"fat.animal\"), num));\r\n\t\t\tInterface.CallHook(\"OnPlayerCorpseSpawned\", this, playerCorpse);\r\n\t\t\treturn playerCorpse;\r\n\t\t}\r\n\t}\r\n\treturn null;\r\n\tstatic float GetFloatBasedOnUserID(ulong steamid, ulong seed)\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\tif (lifeStory != null)\r\n\t\t\t{\r\n\t\t\t\tnum += Mathf.Clamp(Mathf.FloorToInt(lifeStory.secondsAlive / 180f), 0, 20);\r\n\t\t\t}\r\n\t\t\tcomponent2.containedItems.Add(new ItemAmount(ItemManager.FindItemDefinition(\"fat.animal\"), num));\r\n\t\t\tInterface.CallHook(\"OnPlayerCorpseSpawned\", this, playerCorpse);\r\n\t\t\treturn playerCorpse;\r\n\t\t}\r\n\t}\r\n\treturn null;\r\n}\r\n"
     },
     {
       "Type": 0,
@@ -8034,7 +7981,7 @@
           "sleepingBag": "NetworkableId"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tresult = false;\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tif (Interface.CallHook(\"OnSleepingBagDestroy\", sleepingBag2, userID) != null)\r\n\t\t\t{\r\n\t\t\t\tresult = false;\r\n\t\t\t\t/*Error near IL_0077: Could not find block for branch target IL_00e8*/;\r\n\t\t\t}\r\n\t\t\tRemoveBagForPlayer(sleepingBag2, sleepingBag2.deployerUserID);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t}\r\n\tif (sleepingBag2 == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tif (Interface.CallHook(\"OnSleepingBagDestroy\", sleepingBag2, userID) != null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tRemoveBagForPlayer(sleepingBag2, sleepingBag2.deployerUserID);\r\n\tsleepingBag2.deployerUserID = 0uL;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -8055,7 +8002,7 @@
           "sleepingBag": "NetworkableId"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\t}\r\n\t\t\tBasePlayer basePlayer = BasePlayer.FindByID(userID);\r\n\t\t\tif (basePlayer != null)\r\n\t\t\t{\r\n\t\t\t\tbasePlayer.SendRespawnOptions();\r\n\t\t\t\tInterface.CallHook(\"OnSleepingBagDestroyed\", sleepingBag2, userID);\r\n\t\t\t\tFacepunch.Rust.Analytics.Azure.OnBagUnclaimed(basePlayer, sleepingBag2);\r\n\t\t\t}\r\n\t\t\tresult = true;\r\n\t\t}\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t}\r\n\tBasePlayer basePlayer = BasePlayer.FindByID(userID);\r\n\tif (basePlayer != null)\r\n\t{\r\n\t\tbasePlayer.SendRespawnOptions();\r\n\t\tInterface.CallHook(\"OnSleepingBagDestroyed\", sleepingBag2, userID);\r\n\t\tFacepunch.Rust.Analytics.Azure.OnBagUnclaimed(basePlayer, sleepingBag2);\r\n\t}\r\n\treturn true;\r\n}\r\n\r\n"
     },
     {
       "Type": 1,
@@ -8797,60 +8744,6 @@
     },
     {
       "Type": 0,
-      "Name": "OnExperimentStarted",
-      "HookName": "OnExperimentStarted",
-      "HookParameters": {
-        "instance": "Workbench",
-        "player": "BasePlayer"
-      },
-      "ReturnBehavior": 0,
-      "TargetType": "Workbench",
-      "Category": "Player",
-      "MethodData": {
-        "MethodName": "RPC_BeginExperiment",
-        "ReturnType": "void",
-        "Arguments": {
-          "msg": "BaseEntity.RPCMessage"
-        }
-      },
-      "CodeAfterInjection": "//---\r\n\t\tSetFlagLocal(Flags.On, b: true);\r\n\t\tbase.inventory.SetLocked(isLocked: true);\r\n\t\tCancelInvoke(ExperimentComplete);\r\n\t\tInvoke(ExperimentComplete, 5f);\r\n\t\tSendNetworkUpdate();\r\n\t\tInterface.CallHook(\"OnExperimentStarted\", this, player);\r\n\t}\r\n}\r\n\r\n"
-    },
-    {
-      "Type": 0,
-      "Name": "OnExperimentEnd",
-      "HookName": "OnExperimentEnd",
-      "HookParameters": {
-        "instance": "Workbench"
-      },
-      "ReturnBehavior": 4,
-      "TargetType": "Workbench",
-      "Category": "Player",
-      "MethodData": {
-        "MethodName": "ExperimentComplete",
-        "ReturnType": "void",
-        "Arguments": {}
-      },
-      "CodeAfterInjection": "//---\r\n\tint scrapForExperiment = GetScrapForExperiment();\r\n\tif (pendingBlueprint == null)\r\n\t{\r\n\t\tDebug.LogWarning(\"Pending blueprint was null!\");\r\n\t}\r\n\tif (Interface.CallHook(\"OnExperimentEnd\", this) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tif (experimentResourceItem != null && experimentResourceItem.amount >= scrapForExperiment && pendingBlueprint != null)\r\n\t{\r\n//---\r\n"
-    },
-    {
-      "Type": 0,
-      "Name": "OnExperimentEnded",
-      "HookName": "OnExperimentEnded",
-      "HookParameters": {
-        "instance": "Workbench"
-      },
-      "ReturnBehavior": 0,
-      "TargetType": "Workbench",
-      "Category": "Player",
-      "MethodData": {
-        "MethodName": "ExperimentComplete",
-        "ReturnType": "void",
-        "Arguments": {}
-      },
-      "CodeAfterInjection": "//---\r\n\t}\r\n\tSetFlagLocal(Flags.On, b: false);\r\n\tpendingBlueprint = null;\r\n\tbase.inventory.SetLocked(isLocked: false);\r\n\tSendNetworkUpdate();\r\n\tInterface.CallHook(\"OnExperimentEnded\", this);\r\n}\r\n\r\n"
-    },
-    {
-      "Type": 0,
       "Name": "OnVehicleModuleMove",
       "HookName": "OnVehicleModuleMove",
       "HookParameters": {
@@ -9486,7 +9379,7 @@
           "number": "int"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\treturn;\r\n\t}\r\n\tPhoneController telephone = TelephoneManager.GetTelephone(number);\r\n\tif (telephone != null)\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnPhoneDial\", this, telephone, currentPlayer) == null)\r\n\t\t{\r\n\t\t\tif (telephone.serverState == Telephone.CallState.Idle && telephone.CanReceiveCall())\r\n\t\t\t{\r\n\t\t\t\tSetPhoneState(Telephone.CallState.Dialing);\r\n\t\t\t\tlastDialedNumber = number;\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t{\r\n\t\tif (TelephoneManager.GetCurrentActiveCalls() + 1 > TelephoneManager.MaxConcurrentCalls)\r\n\t\t{\r\n\t\t\tOnDialFailed(Telephone.DialFailReason.NetworkBusy);\r\n\t\t}\r\n\t\telse if (Interface.CallHook(\"OnPhoneDial\", this, telephone, currentPlayer) == null)\r\n\t\t{\r\n\t\t\tif (telephone.serverState == Telephone.CallState.Idle && telephone.CanReceiveCall())\r\n\t\t\t{\r\n\t\t\t\tSetPhoneState(Telephone.CallState.Dialing);\r\n\t\t\t\tlastDialedNumber = number;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -10136,7 +10029,7 @@
         "ReturnType": "bool",
         "Arguments": {}
       },
-      "CodeAfterInjection": "private bool MoveNext()\r\n{\r\n\tobject obj = Interface.CallHook(\"OnCentralizedBanCheck\", connection);\r\n\tif (obj != null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tstring uri2;\r\n//---\r\n"
+      "CodeAfterInjection": "private bool MoveNext()\r\n{\r\n\tif (Interface.CallHook(\"OnCentralizedBanCheck\", connection) != null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tstring uri;\r\n\tswitch (<>1__state)\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -10390,7 +10283,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\npublic void RPC_WantsDismount(RPCMessage msg)\r\n{\r\n\tBasePlayer player = msg.player;\r\n\tif (!HasValidDismountPosition(player))\r\n\t{\r\n\t\tInterface.CallHook(\"OnPlayerDismountFailed\", player, this);\r\n\t}\r\n\telse if (Interface.CallHook(\"OnPlayerWantsDismount\", player, this) == null && (!(player != null) || !player.IsRestrained))\r\n\t{\r\n\t\tAttemptDismount(player);\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tBasePlayer player = msg.player;\r\n\tif (!HasValidDismountPosition(player))\r\n\t{\r\n\t\tif (player != null)\r\n\t\t{\r\n\t\t\tInterface.CallHook(\"OnPlayerDismountFailed\", player, this);\r\n\t\t\tplayer.ShowToast(GameTip.Styles.Error, DismountBlockedPhrase, true);\r\n\t\t}\r\n\t}\r\n\telse if (Interface.CallHook(\"OnPlayerWantsDismount\", player, this) == null && (!(player != null) || !player.IsRestrained))\r\n\t{\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12658,11 +12551,13 @@
       "Type": 0,
       "Name": "OnInventoryItemsTake",
       "HookName": "OnInventoryItemsTake",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "PlayerInventory",
         "collect": "List<Item>",
         "itemid": "int",
-        "amount": "int"
+        "amount": "int",
+        "includeBackpack": "bool"
       },
       "ReturnTypeOverwrite": "int",
       "ReturnBehavior": 1,
@@ -12674,15 +12569,17 @@
         "Arguments": {
           "collect": "List<Item>",
           "itemid": "int",
-          "amount": "int"
+          "amount": "int",
+          "includeBackpack": "bool"
         }
       },
-      "CodeAfterInjection": "public int Take(List<Item> collect, int itemid, int amount)\r\n{\r\n\tobject obj = Interface.CallHook(\"OnInventoryItemsTake\", this, collect, itemid, amount);\r\n\tif (obj is int)\r\n\t{\r\n\t\treturn (int)obj;\r\n\t}\r\n\tint num = 0;\r\n//---\r\n"
+      "CodeAfterInjection": "public int Take(List<Item> collect, int itemid, int amount, bool includeBackpack = true)\r\n{\r\n\tobject obj = Interface.CallHook(\"OnInventoryItemsTake\", this, collect, itemid, amount, includeBackpack);\r\n\tif (obj is int)\r\n\t{\r\n\t\treturn (int)obj;\r\n\t}\r\n\tint num = 0;\r\n//---\r\n"
     },
     {
       "Type": 0,
       "Name": "OnInventoryItemsFind",
       "HookName": "OnInventoryItemsFind",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "PlayerInventory",
         "id": "int",
@@ -12696,10 +12593,11 @@
         "ReturnType": "void",
         "Arguments": {
           "list": "List<Item>",
-          "id": "int"
+          "id": "int",
+          "includeBackpack": "bool"
         }
       },
-      "CodeAfterInjection": "public void FindItemsByItemID(List<Item> list, int id)\r\n{\r\n\tif (Interface.CallHook(\"OnInventoryItemsFind\", this, id, list) == null)\r\n\t{\r\n\t\tif (containerMain != null)\r\n\t\t{\r\n\t\t\tcontainerMain.FindItemsByItemID(list, id);\r\n\t\t}\r\n//---\r\n"
+      "CodeAfterInjection": "public void FindItemsByItemID(List<Item> list, int id, bool includeBackpack = true)\r\n{\r\n\tif (Interface.CallHook(\"OnInventoryItemsFind\", this, id, list) == null)\r\n\t{\r\n\t\tif (containerMain != null)\r\n\t\t{\r\n\t\t\tcontainerMain.FindItemsByItemID(list, id);\r\n\t\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12920,7 +12818,7 @@
           "building2": "BuildingManager.Building"
         }
       },
-      "CodeAfterInjection": "private void Merge(Building building1, Building building2)\r\n{\r\n\tInterface.CallHook(\"OnBuildingMerge\", this, building1, building2);\r\n\twhile (building2.HasDecayEntities())\r\n\t{\r\n\t\tbuilding2.decayEntities[0].AttachToBuilding(building1.ID);\r\n\t}\r\n\tif (AI.useUnityNavmesh && AI.nav_carve_use_building_optimization)\r\n//---\r\n"
+      "CodeAfterInjection": "private void Merge(Building building1, Building building2)\r\n{\r\n\tInterface.CallHook(\"OnBuildingMerge\", this, building1, building2);\r\n\twhile (building2.HasDecayEntities())\r\n\t{\r\n\t\tbuilding2.decayEntities[0].AttachToBuilding(building1.ID);\r\n\t}\r\n}\r\n"
     },
     {
       "Type": 0,
@@ -13183,7 +13081,7 @@
         "ReturnType": "Item",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\tBasePlayer ownerPlayer = GetOwnerPlayer();\r\n\tif (!ownerPlayer)\r\n\t{\r\n\t\treturn null;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnInventoryAmmoItemFind\", ownerPlayer.inventory, fuelType);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\treturn ownerPlayer.inventory.FindItemByItemName(fuelType.shortname);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tBasePlayer ownerPlayer = GetOwnerPlayer();\r\n\tif (!ownerPlayer)\r\n\t{\r\n\t\treturn null;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnInventoryAmmoItemFind\", ownerPlayer.inventory, fuelType);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\treturn ownerPlayer.inventory.FindItemByItemName(fuelType.shortname, includeBackpack: false);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -13202,7 +13100,7 @@
         "ReturnType": "Item",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\tBasePlayer ownerPlayer = GetOwnerPlayer();\r\n\tif (!ownerPlayer)\r\n\t{\r\n\t\treturn null;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnInventoryAmmoItemFind\", ownerPlayer.inventory, fuelType);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\treturn ownerPlayer.inventory.FindItemByItemName(fuelType.shortname);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tBasePlayer ownerPlayer = GetOwnerPlayer();\r\n\tif (!ownerPlayer)\r\n\t{\r\n\t\treturn null;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnInventoryAmmoItemFind\", ownerPlayer.inventory, fuelType);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\treturn ownerPlayer.inventory.FindItemByItemName(fuelType.shortname, includeBackpack: false);\r\n//---\r\n"
     },
     {
       "Type": 1,
@@ -14465,7 +14363,7 @@
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "private void SendPingsToClient()\r\n{\r\n\tusing MapNoteList mapNoteList = Pool.Get<MapNoteList>();\r\n\tmapNoteList.notes = Pool.Get<List<MapNote>>();\r\n\tmapNoteList.notes.AddRange(State.pings);\r\n\tInterface.CallHook(\"OnPlayerPingsSend\", this, mapNoteList);\r\n\tClientRPC(RpcTarget.Player(\"Client_ReceivePings\", this), mapNoteList);\r\n\tmapNoteList.notes.Clear();\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\tmapNoteList.notes = Pool.Get<List<MapNote>>();\r\n\tif (State.pings != null)\r\n\t{\r\n\t\tmapNoteList.notes.AddRange(State.pings);\r\n\t}\r\n\tInterface.CallHook(\"OnPlayerPingsSend\", this, mapNoteList);\r\n\tClientRPC(RpcTarget.Player(\"Client_ReceivePings\", this), mapNoteList);\r\n\tmapNoteList.notes.Clear();\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -14871,6 +14769,7 @@
       "Type": 0,
       "Name": "OnStructureUpgraded",
       "HookName": "OnStructureUpgraded",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "BuildingBlock",
         "player": "BasePlayer",
@@ -14881,13 +14780,15 @@
       "TargetType": "BuildingBlock",
       "Category": "Structure",
       "MethodData": {
-        "MethodName": "DoUpgradeToGrade",
+        "MethodName": "TryUpgradeToGrade",
         "ReturnType": "void",
         "Arguments": {
-          "msg": "BaseEntity.RPCMessage"
+          "g": "ConstructionGrade",
+          "player": "BasePlayer",
+          "requireOwnedSkin": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\t{\r\n\t\t\t\tNetworkIdentifier = net.ID,\r\n\t\t\t\tIntIdentifier = (int)constructionGrade.gradeBase.type\r\n\t\t\t}, 1f);\r\n\t\t}\r\n\t\tInterface.CallHook(\"OnStructureUpgraded\", this, msg.player, constructionGrade.gradeBase.type, constructionGrade.gradeBase.skin);\r\n\t\ttimePlaced = GetNetworkTime();\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\t{\r\n\t\t\t\tNetworkIdentifier = net.ID,\r\n\t\t\t\tIntIdentifier = (int)g.gradeBase.type\r\n\t\t\t}, 1f);\r\n\t\t}\r\n\t\tInterface.CallHook(\"OnStructureUpgraded\", this, player, g.gradeBase.type, g.gradeBase.skin);\r\n\t\ttimePlaced = GetNetworkTime();\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -15179,9 +15080,11 @@
       "Type": 0,
       "Name": "OnInventoryItemFind",
       "HookName": "OnInventoryItemFind",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "PlayerInventory",
-        "id": "int"
+        "id": "int",
+        "includeBackpack": "bool"
       },
       "ReturnTypeOverwrite": "Item",
       "ReturnBehavior": 1,
@@ -15191,10 +15094,11 @@
         "MethodName": "FindItemByItemID",
         "ReturnType": "Item",
         "Arguments": {
-          "id": "int"
+          "id": "int",
+          "includeBackpack": "bool"
         }
       },
-      "CodeAfterInjection": "public Item FindItemByItemID(int id)\r\n{\r\n\tobject obj = Interface.CallHook(\"OnInventoryItemFind\", this, id);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\tif (containerMain != null)\r\n//---\r\n"
+      "CodeAfterInjection": "public Item FindItemByItemID(int id, bool includeBackpack = true)\r\n{\r\n\tobject obj = Interface.CallHook(\"OnInventoryItemFind\", this, id, includeBackpack);\r\n\tif (obj is Item)\r\n\t{\r\n\t\treturn (Item)obj;\r\n\t}\r\n\tif (containerMain != null)\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -15779,7 +15683,7 @@
         "reportType": "Facepunch.Models.ReportType"
       },
       "ReturnBehavior": 0,
-      "TargetType": "BasePlayer/<OnFeedbackReport>d__801",
+      "TargetType": "BasePlayer/<OnFeedbackReport>d__829",
       "Category": "Player",
       "MethodData": {
         "MethodName": "MoveNext",
@@ -15794,7 +15698,7 @@
       "HookName": "OnFeedbackReported",
       "HookDescription": "",
       "ReturnBehavior": 0,
-      "TargetType": "BasePlayer/<OnFeedbackReport>d__801",
+      "TargetType": "BasePlayer/<OnFeedbackReport>d__829",
       "Category": "_Patches",
       "MethodData": {
         "MethodName": "MoveNext",
@@ -15817,7 +15721,7 @@
         "text3": "string"
       },
       "ReturnBehavior": 0,
-      "TargetType": "BasePlayer/<OnPlayerReported>d__800",
+      "TargetType": "BasePlayer/<OnPlayerReported>d__828",
       "Category": "Player",
       "MethodData": {
         "MethodName": "MoveNext",
@@ -15855,14 +15759,14 @@
         "steamInventory": "SteamInventory"
       },
       "ReturnBehavior": 0,
-      "TargetType": "SteamInventory/<UpdateSteamInventory>d__11",
+      "TargetType": "SteamInventory/<UpdateSteamInventory>d__12",
       "Category": "Player",
       "MethodData": {
         "MethodName": "MoveNext",
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tDebug.LogWarning($\"UpdateSteamPlayer: inventory belongs to someone else (userID={steamInventory.baseEntity.userID.Get()})\");\r\n\t\t}\r\n\t\telse if ((bool)steamInventory.gameObject)\r\n\t\t{\r\n\t\t\tsteamInventory.SetItems(result.Items.ToArray());\r\n\t\t\tInterface.CallHook(\"OnSteamInventoryUpdated\", steamInventory);\r\n\t\t\tresult.Dispose();\r\n\t\t\tsteamInventory.baseEntity.inventory.OnSteamInventoryUpdated();\r\n\t\t}\r\n\t\tend_IL_000e:;\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\tDebug.LogWarning($\"UpdateSteamPlayer: inventory belongs to someone else (userID={steamInventory.baseEntity.userID.Get()})\");\r\n\t\t}\r\n\t\telse if ((bool)steamInventory.gameObject)\r\n\t\t{\r\n\t\t\tsteamInventory.SetItems(result.Items.ToArray());\r\n\t\t\tInterface.CallHook(\"OnSteamInventoryUpdated\", steamInventory);\r\n\t\t\tsteamInventory.baseEntity.OnSteamInventoryChanged();\r\n\t\t\tresult.Dispose();\r\n\t\t\tsteamInventory.baseEntity.inventory.OnSteamInventoryUpdated();\r\n\t\t}\r\n\t\tend_IL_000e:;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -16152,7 +16056,7 @@
           "sourceConnection": "Network.Connection"
         }
       },
-      "CodeAfterInjection": "public void SignalBroadcast(Signal signal, string arg, Connection sourceConnection = null)\r\n{\r\n\tif (net != null && net.group != null && !base.limitNetworking && Interface.CallHook(\"OnSignalBroadcast\", this, sourceConnection, signal, arg) == null)\r\n\t{\r\n\t\tClientRPC(SignalTarget(\"SignalFromServerEx\"), (int)signal, arg, sourceConnection?.userid ?? 0);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "public void SignalBroadcast(Signal signal, string arg, Connection sourceConnection = null)\r\n{\r\n\tif (net != null && net.group != null && !base.limitNetworking && Interface.CallHook(\"OnSignalBroadcast\", this, sourceConnection, signal, arg) == null)\r\n\t{\r\n\t\tOnSignalBroadcast(signal);\r\n\t\tClientRPC(SignalTarget(\"SignalFromServerEx\"), (int)signal, arg, sourceConnection?.userid ?? 0);\r\n\t}\r\n}\r\n"
     },
     {
       "Type": 1,
@@ -16575,7 +16479,7 @@
           "byPlayer": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tint openScrapCost = num;\r\n\tbyPlayer.inventory.UseAmount(ItemManager.Items.Scrap, num);\r\n\tint num2 = Mathf.RoundToInt((float)ScrapPerHourRent * 12f * CurrentRentMultiplier);\r\n\tbyPlayer.inventory.MoveItemsIntoContainer(ItemManager.Items.Scrap, num2, invisibleVendingMachine.inventory);\r\n\tFacepunch.Rust.Analytics.Azure.OnShopOpened(this, openScrapCost, num2);\r\n\tInterface.CallHook(\"OnRentableShopOpened\", this, byPlayer);\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\tint openScrapCost = num;\r\n\tbyPlayer.inventory.Take(null, ItemManager.Items.Scrap.itemid, num);\r\n\tint num2 = Mathf.RoundToInt((float)ScrapPerHourRent * 12f * CurrentRentMultiplier);\r\n\tbyPlayer.inventory.MoveItemsIntoContainer(ItemManager.Items.Scrap, num2, invisibleVendingMachine.inventory);\r\n\tFacepunch.Rust.Analytics.Azure.OnShopOpened(this, openScrapCost, num2);\r\n\tInterface.CallHook(\"OnRentableShopOpened\", this, byPlayer);\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -16791,7 +16695,7 @@
           "player": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\tactiveItem.UseItem();\r\n\t\tapartmentRoom.StartBreakIn(player);\r\n\t\tplayer.ShowToast(GameTip.Styles.Blue_Long, Phrase_BreakInSuccess, false);\r\n\t\tStopBreakInSound();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnApartmentBreakIn(player, apartmentRoom);\r\n\t\tInterface.CallHook(\"OnApartmentRoomBreakInCompleted\", apartmentRoom, player, this);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tactiveItem.UseItem();\r\n\t\tapartmentRoom.StartBreakIn();\r\n\t\tplayer.ShowToast(GameTip.Styles.Blue_Long, Phrase_BreakInSuccess, false);\r\n\t\tStopBreakInSound();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnApartmentBreakIn(player, apartmentRoom);\r\n\t\tInterface.CallHook(\"OnApartmentRoomBreakInCompleted\", apartmentRoom, player, this);\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
