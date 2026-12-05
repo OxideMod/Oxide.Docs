@@ -12015,6 +12015,51 @@
     },
     {
       "Type": 0,
+      "Name": "CanStartTattooSession",
+      "HookName": "CanStartTattooSession",
+      "HookParameters": {
+        "instance": "BasePlayer",
+        "artist": "BasePlayer"
+      },
+      "ReturnTypeOverwrite": "bool",
+      "ReturnBehavior": 1,
+      "TargetType": "BasePlayer",
+      "Category": "Player",
+      "MethodData": {
+        "MethodName": "StartTattooSession",
+        "ReturnType": "bool",
+        "Arguments": {
+          "artist": "BasePlayer"
+        }
+      },
+      "CodeAfterInjection": "//---\r\n{\r\n\tif (tattooArtist != null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"CanStartTattooSession\", this, artist);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\ttattooArtist = artist;\r\n//---\r\n"
+    },
+    {
+      "Type": 0,
+      "Name": "OnTattooApplied",
+      "HookName": "OnTattooApplied",
+      "HookParameters": {
+        "instance": "BasePlayer",
+        "artist": "BasePlayer",
+        "headPng": "byte[]",
+        "bodyPng": "byte[]"
+      },
+      "ReturnBehavior": 0,
+      "TargetType": "BasePlayer",
+      "Category": "Player",
+      "MethodData": {
+        "MethodName": "ApplyTattoo",
+        "ReturnType": "void",
+        "Arguments": {
+          "artist": "BasePlayer",
+          "headPng": "byte[]",
+          "bodyPng": "byte[]"
+        }
+      },
+      "CodeAfterInjection": "//---\r\n\t}\r\n\tif (tattooBodyCrc != num2)\r\n\t{\r\n\t\tUGCModeration.Send(artist, this, \"tattoo\", tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\r\n\t}\r\n\tInterface.CallHook(\"OnTattooApplied\", this, artist, headPng, bodyPng);\r\n}\r\n\r\n"
+    },
+    {
+      "Type": 0,
       "Name": "CanFireLiquidWeapon",
       "HookName": "CanFireLiquidWeapon",
       "HookParameters": {
