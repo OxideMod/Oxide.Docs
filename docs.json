@@ -7469,7 +7469,7 @@
           "Status": "AuthResponse"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\treturn;\r\n\tcase AuthResponse.VACBanned:\r\n\tcase AuthResponse.PublisherBanned:\r\n\t\tif (!bannedPlayerNotices.Contains(SteamId))\r\n\t\t{\r\n\t\t\tInterface.CallHook(\"IOnPlayerBanned\", connection, Status);\r\n\t\t\tConsoleNetwork.BroadcastToAllClients(\"chat.add\", 2, 0, \"<color=#fff>SERVER</color> Kicking \" + connection.username.EscapeRichText() + \" (banned by anticheat)\");\r\n\t\t\tbannedPlayerNotices.Add(SteamId);\r\n\t\t}\r\n\t\tbreak;\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\treturn;\r\n\tcase AuthResponse.TimedOut:\r\n\t\treturn;\r\n\tcase AuthResponse.VACBanned:\r\n\tcase AuthResponse.PublisherBanned:\r\n\t\tInterface.CallHook(\"IOnPlayerBanned\", connection, Status);\r\n\t\tBroadcastAnticheatBan(connection);\r\n\t\tbreak;\r\n\t}\r\n\tDebug.Log($\"Kicking {connection.ipaddress}/{connection.userid}/{connection.username} (Steam Status \\\"{Status.ToString()}\\\")\");\r\n\tconnection.authStatusSteam = Status.ToString();\r\n//---\r\n"
     },
     {
       "Type": 1,
@@ -12038,11 +12038,13 @@
       "Type": 0,
       "Name": "OnTattooApplied",
       "HookName": "OnTattooApplied",
+      "HookDescription": "",
       "HookParameters": {
         "instance": "BasePlayer",
         "artist": "BasePlayer",
         "headPng": "byte[]",
-        "bodyPng": "byte[]"
+        "bodyPng": "byte[]",
+        "moderate": "bool"
       },
       "ReturnBehavior": 0,
       "TargetType": "BasePlayer",
@@ -12053,10 +12055,11 @@
         "Arguments": {
           "artist": "BasePlayer",
           "headPng": "byte[]",
-          "bodyPng": "byte[]"
+          "bodyPng": "byte[]",
+          "moderate": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t}\r\n\tif (tattooBodyCrc != num2)\r\n\t{\r\n\t\tUGCModeration.Send(artist, this, \"tattoo\", tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\r\n\t}\r\n\tInterface.CallHook(\"OnTattooApplied\", this, artist, headPng, bodyPng);\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tif (tattooBodyCrc != num2)\r\n\t\t{\r\n\t\t\tUGCModeration.Send(artist, this, \"tattoo\", tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\r\n\t\t}\r\n\t}\r\n\tInterface.CallHook(\"OnTattooApplied\", this, artist, headPng, bodyPng, moderate);\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -12800,7 +12803,7 @@
           "data": "Epic.OnlineServices.AntiCheatCommon.OnClientActionRequiredCallbackInfo"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerKicked\", connection, actionReasonDetailsString.ToString());\r\n\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned || data.ActionReasonCode == AntiCheatCommonClientActionReason.TemporaryBanned)\r\n\t\t\t{\r\n\t\t\t\tconnection.authStatusEAC = \"eacbanned\";\r\n\t\t\t\tConsoleNetwork.BroadcastToAllClients(\"chat.add\", 2, 0, \"<color=#fff>SERVER</color> Kicking \" + connection.username + \" (banned by anticheat)\");\r\n\t\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerBanned\", connection, actionReasonDetailsString.ToString());\r\n\t\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned)\r\n\t\t\t\t{\r\n\t\t\t\t\tEntity.DeleteBy(connection.userid);\r\n\t\t\t\t}\r\n\t\t\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerKicked\", connection, actionReasonDetailsString.ToString());\r\n\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned || data.ActionReasonCode == AntiCheatCommonClientActionReason.TemporaryBanned)\r\n\t\t\t{\r\n\t\t\t\tconnection.authStatusEAC = \"eacbanned\";\r\n\t\t\t\tServerMgr.BroadcastAnticheatBan(connection);\r\n\t\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerBanned\", connection, actionReasonDetailsString.ToString());\r\n\t\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned)\r\n\t\t\t\t{\r\n\t\t\t\t\tEntity.DeleteBy(connection.userid);\r\n\t\t\t\t}\r\n\t\t\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12820,7 +12823,7 @@
           "data": "Epic.OnlineServices.AntiCheatCommon.OnClientActionRequiredCallbackInfo"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\t\treturn;\r\n\t\t\t}\r\n\t\t\tDebug.Log($\"[EAC] Kicking {connection.userid} / {connection.username} ({actionReasonDetailsString})\");\r\n\t\t\tconnection.authStatusEAC = \"eac\";\r\n\t\t\tNetwork.Net.sv.Kick(connection, \"EAC: \" + actionReasonDetailsString);\r\n\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerKicked\", connection, actionReasonDetailsString.ToString());\r\n\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned || data.ActionReasonCode == AntiCheatCommonClientActionReason.TemporaryBanned)\r\n\t\t\t{\r\n\t\t\t\tconnection.authStatusEAC = \"eacbanned\";\r\n\t\t\t\tConsoleNetwork.BroadcastToAllClients(\"chat.add\", 2, 0, \"<color=#fff>SERVER</color> Kicking \" + connection.username + \" (banned by anticheat)\");\r\n\t\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerBanned\", connection, actionReasonDetailsString.ToString());\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\t\treturn;\r\n\t\t\t}\r\n\t\t\tDebug.Log($\"[EAC] Kicking {connection.userid} / {connection.username} ({actionReasonDetailsString})\");\r\n\t\t\tconnection.authStatusEAC = \"eac\";\r\n\t\t\tNetwork.Net.sv.Kick(connection, \"EAC: \" + actionReasonDetailsString);\r\n\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerKicked\", connection, actionReasonDetailsString.ToString());\r\n\t\t\tif (data.ActionReasonCode == AntiCheatCommonClientActionReason.PermanentBanned || data.ActionReasonCode == AntiCheatCommonClientActionReason.TemporaryBanned)\r\n\t\t\t{\r\n\t\t\t\tconnection.authStatusEAC = \"eacbanned\";\r\n\t\t\t\tServerMgr.BroadcastAnticheatBan(connection);\r\n\t\t\t\tOxide.Core.Interface.CallHook(\"OnPlayerBanned\", connection, actionReasonDetailsString.ToString());\r\n//---\r\n"
     },
     {
       "Type": 0,
