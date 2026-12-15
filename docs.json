@@ -1208,7 +1208,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "private void RPC_Disarm(RPCMessage rpc)\r\n{\r\n\tif ((ulong)rpc.player.userID == triggerPlayerID || !Armed() || Interface.CallHook(\"OnTrapDisarm\", this, rpc.player) != null || !Triggered())\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tif (UnityEngine.Random.Range(0, 100) < 15)\r\n\t{\r\n//---\r\n"
+      "CodeAfterInjection": "private void RPC_Disarm(RPCMessage rpc)\r\n{\r\n\tif (rpc.player.userID == triggerPlayerID || !Armed() || Interface.CallHook(\"OnTrapDisarm\", this, rpc.player) != null || !Triggered())\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tif (UnityEngine.Random.Range(0, 100) < 15)\r\n\t{\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -2516,7 +2516,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tif (!msg.player.CanInteract() || deployerUserID != (ulong)msg.player.userID || !canReassignToFriends)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tulong num = msg.read.UInt64();\r\n\tif (num == 0L || Interface.CallHook(\"CanAssignBed\", msg.player, this, num) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tif (Server.max_sleeping_bags > 0)\r\n\t{\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (!msg.player.CanInteract() || deployerUserID != msg.player.userID || !canReassignToFriends)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tulong num = msg.read.UInt64();\r\n\tif (num == 0L || Interface.CallHook(\"CanAssignBed\", msg.player, this, num) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tif (Server.max_sleeping_bags > 0)\r\n\t{\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -2716,7 +2716,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\tif (!canBePublic || !CanAccessBed(msg.player) || (deployerUserID != (ulong)msg.player.userID && !msg.player.CanBuild()))\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tbool flag = msg.read.Bit();\r\n\tif (flag == IsPublic() || Interface.CallHook(\"CanSetBedPublic\", msg.player, this) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tSetPublic(flag);\r\n\tif (!IsPublic())\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\tif (!canBePublic || !CanAccessBed(msg.player) || (deployerUserID != msg.player.userID && !msg.player.CanBuild()))\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tbool flag = msg.read.Bit();\r\n\tif (flag == IsPublic() || Interface.CallHook(\"CanSetBedPublic\", msg.player, this) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tSetPublic(flag);\r\n\tif (!IsPublic())\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -4495,7 +4495,7 @@
           "arg": "ConsoleSystem.Arg"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t}\r\n\tPlayerTeam playerTeam = ServerInstance.FindTeam(basePlayer.currentTeam);\r\n\tif (playerTeam != null && !(playerTeam.GetLeader() != basePlayer))\r\n\t{\r\n\t\tulong uLong = arg.GetULong(0, 0uL);\r\n\t\tif ((ulong)basePlayer.userID != uLong && Interface.CallHook(\"OnTeamKick\", playerTeam, basePlayer, uLong) == null)\r\n\t\t{\r\n\t\t\tplayerTeam.RemovePlayer(uLong);\r\n\t\t}\r\n\t}\r\n}\r\n"
+      "CodeAfterInjection": "//---\r\n\t}\r\n\tPlayerTeam playerTeam = ServerInstance.FindTeam(basePlayer.currentTeam);\r\n\tif (playerTeam != null && !(playerTeam.GetLeader() != basePlayer))\r\n\t{\r\n\t\tulong uLong = arg.GetULong(0, 0uL);\r\n\t\tif (basePlayer.userID != uLong && Interface.CallHook(\"OnTeamKick\", playerTeam, basePlayer, uLong) == null)\r\n\t\t{\r\n\t\t\tplayerTeam.RemovePlayer(uLong);\r\n\t\t}\r\n\t}\r\n}\r\n"
     },
     {
       "Type": 0,
@@ -5014,7 +5014,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\npublic virtual void RPC_UpdateShopName(RPCMessage msg)\r\n{\r\n\tBasePlayer player = msg.player;\r\n\tstring text = msg.read.String(32);\r\n\tif (CanPlayerAdmin(player) && Interface.CallHook(\"OnVendingShopRename\", this, text, player) == null && text != shopName)\r\n\t{\r\n\t\tshopName = text;\r\n\t\tnameLastEditedBy = player.userID.Get();\r\n\t\tUpdateMapMarker();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnUGCCreated(player, this, \"vending_machine_name\", text.Length);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\npublic virtual void RPC_UpdateShopName(RPCMessage msg)\r\n{\r\n\tBasePlayer player = msg.player;\r\n\tstring text = msg.read.String(32);\r\n\tif (CanPlayerAdmin(player) && Interface.CallHook(\"OnVendingShopRename\", this, text, player) == null && text != shopName)\r\n\t{\r\n\t\tshopName = text;\r\n\t\tnameLastEditedBy = player.userID;\r\n\t\tUpdateMapMarker();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnUGCCreated(player, this, \"vending_machine_name\", text.Length);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -9302,7 +9302,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\tCancelInvoke(TimeOutDialing);\r\n\t}\r\n\tif (!(activeOtherPhoneController == null))\r\n\t{\r\n\t\tBasePlayer player = msg.player;\r\n\t\tif (Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t\t{\r\n\t\t\tUpdateServerPlayer(player);\r\n\t\t\tBeginCall();\r\n\t\t\tactiveOtherPhoneController.BeginCall();\r\n\t\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n//---\r\n"
+      "CodeAfterInjection": "public void AnswerPhone(BaseEntity.RPCMessage msg)\r\n{\r\n\tif (serverState == Telephone.CallState.Ringing && !(activeOtherPhoneController == null) && activeOtherPhoneController.serverState == Telephone.CallState.Dialing && !(activeOtherPhoneController.activeOtherPhoneController != this) && CanBecomeUser(msg.player) && Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t{\r\n\t\tif (IsInvoking(TimeOutDialing))\r\n\t\t{\r\n\t\t\tCancelInvoke(TimeOutDialing);\r\n\t\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -9459,7 +9459,7 @@
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\t\tif (activeOtherPhoneController != null)\r\n\t\t{\r\n\t\t\tactiveOtherPhoneController.ServerPlayAnsweringMessage(this);\r\n\t\t}\r\n\t\tSetPhoneState(Telephone.CallState.Idle);\r\n\t\tInterface.CallHook(\"OnPhoneDialTimedOut\", activeOtherPhoneController, this, activeOtherPhoneController.currentPlayer);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t{\r\n\t\tif (activeOtherPhoneController != null)\r\n\t\t{\r\n\t\t\tactiveOtherPhoneController.ServerPlayAnsweringMessage(this);\r\n\t\t}\r\n\t\tInterface.CallHook(\"OnPhoneDialTimedOut\", activeOtherPhoneController, this, activeOtherPhoneController.currentPlayer);\r\n\t\tactiveOtherPhoneController = null;\r\n\t\tSetPhoneState(Telephone.CallState.Idle);\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -9479,7 +9479,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\tif (Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t\t{\r\n\t\t\tUpdateServerPlayer(player);\r\n\t\t\tBeginCall();\r\n\t\t\tactiveOtherPhoneController.BeginCall();\r\n\t\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n\t\t}\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t}\r\n\t\tBasePlayer player = msg.player;\r\n\t\tUpdateServerPlayer(player);\r\n\t\tBeginCall();\r\n\t\tactiveOtherPhoneController.BeginCall();\r\n\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -10209,7 +10209,7 @@
           "sendImmediate": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tulong num = player.userID.Get();\r\n\tulong num2 = otherPlayer.userID.Get();\r\n\tif (player == null || player == otherPlayer || player.IsNpc || (otherPlayer != null && otherPlayer.IsNpc) || Interface.CallHook(\"CanSetRelationship\", player, otherPlayer, type, weight) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tPlayerRelationships playerRelationships = GetRelationships(num);\r\n\totherPlayer.requestingReputationUpdate = true;\r\n//---\r\n"
+      "CodeAfterInjection": "public void SetRelationship(BasePlayer player, BasePlayer otherPlayer, RelationshipType type, int weight = 1, bool sendImmediate = false)\r\n{\r\n\tif (!contacts || player == null || player == otherPlayer || player.IsNpc || (otherPlayer != null && otherPlayer.IsNpc) || Interface.CallHook(\"CanSetRelationship\", player, otherPlayer, type, weight) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tulong userID = player.userID;\r\n\tPlayerRelationships playerRelationships = GetRelationships(userID);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -11332,7 +11332,7 @@
         "ReturnType": "BaseEntity",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n{\r\n\tBaseEntity result = null;\r\n\tfloat num = -1f;\r\n\tforeach (BaseEntity player in Brain.Senses.Players)\r\n\t{\r\n\t\tif (!(player == null) && !(player.Health() <= 0f) && Interface.CallHook(\"OnNpcTarget\", this, player) == null)\r\n\t\t{\r\n\t\t\tfloat value = Vector3.Distance(player.transform.position, base.transform.position);\r\n\t\t\tfloat num2 = 1f - Mathf.InverseLerp(1f, Brain.SenseRange, value);\r\n\t\t\tfloat value2 = Vector3.Dot((player.transform.position - base.eyes.position).normalized, base.eyes.BodyForward());\r\n\t\t\tnum2 += Mathf.InverseLerp(Brain.VisionCone, 1f, value2) / 2f;\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n{\r\n\tBaseEntity result = null;\r\n\tfloat num = -1f;\r\n\tforeach (BaseEntity player in Brain.Senses.Players)\r\n\t{\r\n\t\tif (!(player == null) && !(player.Health() <= 0f) && Interface.CallHook(\"OnNpcTarget\", this, player) == null)\r\n\t\t{\r\n\t\t\tfloat value = Vector3.Distance(player.transform.position, base.transform.position);\r\n\t\t\tfloat num2 = 1f - Mathf.InverseLerp(1f, Brain.SenseRange, value);\r\n\t\t\tfloat value2 = Vector3.Dot((player.transform.position - eyes.position).normalized, eyes.BodyForward());\r\n\t\t\tnum2 += Mathf.InverseLerp(Brain.VisionCone, 1f, value2) / 2f;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12225,7 +12225,7 @@
           "info": "HitInfo"
         }
       },
-      "CodeAfterInjection": "//---\r\n{\r\n\tif (xMarker == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnTreeMarkerHit\", this, info);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tTreeMarkerData treeMarkerData = PrefabAttribute.server.Find<TreeMarkerData>(base.prefabID);\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n{\r\n\tif (xMarker == null)\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"OnTreeMarkerHit\", this, info);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tTreeMarkerData treeMarkerData = PrefabAttribute.server.Find<TreeMarkerData>(prefabID);\r\n//---\r\n"
     },
     {
       "Type": 1,
@@ -14474,7 +14474,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "public void Server_UpdateRadioIP(BaseEntity.RPCMessage msg)\r\n{\r\n\tstring text = msg.read.String();\r\n\tif (Interface.CallHook(\"OnBoomboxStationUpdate\", this, text, msg.player) == null && IsStationValid(text))\r\n\t{\r\n\t\tif (msg.player != null)\r\n\t\t{\r\n\t\t\tulong assignedRadioBy = msg.player.userID.Get();\r\n\t\t\tAssignedRadioBy = assignedRadioBy;\r\n//---\r\n"
+      "CodeAfterInjection": "public void Server_UpdateRadioIP(BaseEntity.RPCMessage msg)\r\n{\r\n\tstring text = msg.read.String();\r\n\tif (Interface.CallHook(\"OnBoomboxStationUpdate\", this, text, msg.player) == null && IsStationValid(text))\r\n\t{\r\n\t\tif (msg.player != null)\r\n\t\t{\r\n\t\t\tAssignedRadioBy = msg.player.userID;\r\n\t\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -14495,7 +14495,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tulong assignedRadioBy = msg.player.userID.Get();\r\n\t\t\tAssignedRadioBy = assignedRadioBy;\r\n\t\t}\r\n\t\tCurrentRadioIp = text;\r\n\t\tbase.baseEntity.ClientRPC(RpcTarget.NetworkGroup(\"OnRadioIPChanged\"), CurrentRadioIp);\r\n\t\tInterface.CallHook(\"OnBoomboxStationUpdated\", this, text, msg.player);\r\n\t\tif (IsOn())\r\n\t\t{\r\n\t\t\tServerTogglePlay(play: false);\r\n\t\t}\r\n\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tAssignedRadioBy = msg.player.userID;\r\n\t\t}\r\n\t\tCurrentRadioIp = text;\r\n\t\tbase.baseEntity.ClientRPC(RpcTarget.NetworkGroup(\"OnRadioIPChanged\"), CurrentRadioIp);\r\n\t\tInterface.CallHook(\"OnBoomboxStationUpdated\", this, text, msg.player);\r\n\t\tif (IsOn())\r\n\t\t{\r\n\t\t\tServerTogglePlay(play: false);\r\n\t\t}\r\n\t}\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -15776,7 +15776,7 @@
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\t\t\t\t\tTargetName = text4,\r\n\t\t\t\t\tSubject = text,\r\n\t\t\t\t\tMessage = message,\r\n\t\t\t\t\tType = text3\r\n\t\t\t\t});\r\n\t\t\t\tInterface.CallHook(\"OnPlayerReported\", basePlayer, text4, <targetId>5__2, text, text2, text3);\r\n\t\t\t\tif (string.IsNullOrEmpty(Server.reportsServerEndpoint))\r\n\t\t\t\t{\r\n\t\t\t\t\tgoto IL_021b;\r\n\t\t\t\t}\r\n\t\t\t\tReportType type = ReportType.Abuse;\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\t\t\tTargetName = text4,\r\n\t\t\t\t\tSubject = text,\r\n\t\t\t\t\tMessage = message,\r\n\t\t\t\t\tType = text3\r\n\t\t\t\t});\r\n\t\t\t\tInterface.CallHook(\"OnPlayerReported\", basePlayer, text4, <targetId>5__2, text, text2, text3);\r\n\t\t\t\tif (string.IsNullOrEmpty(Server.reportsServerEndpoint))\r\n\t\t\t\t{\r\n\t\t\t\t\tgoto IL_0216;\r\n\t\t\t\t}\r\n\t\t\t\tReportType type = ReportType.Abuse;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -15814,7 +15814,7 @@
         "ReturnType": "void",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\t\t\tDebug.LogWarning($\"UpdateSteamPlayer: inventory belongs to someone else (userID={steamInventory.baseEntity.userID.Get()})\");\r\n\t\t}\r\n\t\telse if ((bool)steamInventory.gameObject)\r\n\t\t{\r\n\t\t\tsteamInventory.SetItems(result.Items.ToArray());\r\n\t\t\tInterface.CallHook(\"OnSteamInventoryUpdated\", steamInventory);\r\n\t\t\tsteamInventory.baseEntity.OnSteamInventoryChanged();\r\n\t\t\tresult.Dispose();\r\n\t\t\tsteamInventory.baseEntity.inventory.OnSteamInventoryUpdated();\r\n\t\t}\r\n\t\tend_IL_000e:;\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t\tDebug.LogWarning($\"UpdateSteamPlayer: inventory belongs to someone else (userID={steamInventory.baseEntity.userID})\");\r\n\t\t}\r\n\t\telse if ((bool)steamInventory.gameObject)\r\n\t\t{\r\n\t\t\tsteamInventory.SetItems(result.Items.ToArray());\r\n\t\t\tInterface.CallHook(\"OnSteamInventoryUpdated\", steamInventory);\r\n\t\t\tsteamInventory.baseEntity.OnSteamInventoryChanged();\r\n\t\t\tresult.Dispose();\r\n\t\t\tsteamInventory.baseEntity.inventory.OnSteamInventoryUpdated();\r\n\t\t}\r\n\t\tend_IL_000e:;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -15858,7 +15858,7 @@
           "arg": "ConsoleSystem.Arg"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t}\r\n\tBasePlayer basePlayer2 = BaseNetworkable.serverEntities.Find(new NetworkableId(uLong)) as BasePlayer;\r\n\tif ((bool)basePlayer2 && basePlayer2 != basePlayer && !basePlayer2.IsNpc && basePlayer2.currentTeam == 0L)\r\n\t{\r\n\t\tfloat num = 7f;\r\n\t\tif (!(Vector3.Distance(basePlayer2.transform.position, basePlayer.transform.position) > num) && Interface.CallHook(\"OnTeamMemberInvite\", playerTeam, basePlayer, basePlayer2.userID.Get(), false) == null)\r\n\t\t{\r\n\t\t\tplayerTeam.SendInvite(basePlayer2);\r\n\t\t}\r\n\t}\r\n}\r\n"
+      "CodeAfterInjection": "//---\r\n\t}\r\n\tBasePlayer basePlayer2 = BaseNetworkable.serverEntities.Find(new NetworkableId(uLong)) as BasePlayer;\r\n\tif ((bool)basePlayer2 && basePlayer2 != basePlayer && !basePlayer2.IsNpc && basePlayer2.currentTeam == 0L)\r\n\t{\r\n\t\tfloat num = 7f;\r\n\t\tif (!(Vector3.Distance(basePlayer2.transform.position, basePlayer.transform.position) > num) && Interface.CallHook(\"OnTeamMemberInvite\", playerTeam, basePlayer, basePlayer2.userID, false) == null)\r\n\t\t{\r\n\t\t\tplayerTeam.SendInvite(basePlayer2);\r\n\t\t}\r\n\t}\r\n}\r\n"
     },
     {
       "Type": 0,
@@ -16824,7 +16824,7 @@
           "packet": "Network.Message"
         }
       },
-      "CodeAfterInjection": "//---\r\n{\r\n\tBasePlayer basePlayer = NetworkPacketEx.Player(packet);\r\n\tif (!(basePlayer == null))\r\n\t{\r\n\t\tArraySegment<byte> arraySegment = packet.read.BytesSegmentWithSize(1048576u);\r\n\t\tif (arraySegment.Count <= ConVar.Server.maxpacketsize_voicedata && Interface.CallHook(\"OnPlayerVoice\", basePlayer, arraySegment) == null)\r\n\t\t{\r\n\t\t\tbasePlayer.OnReceivedVoice(arraySegment);\r\n\t\t}\r\n\t}\r\n}\r\n"
+      "CodeAfterInjection": "//---\r\n{\r\n\tBasePlayer basePlayer = NetworkPacketEx.Player(packet);\r\n\tif (!(basePlayer == null))\r\n\t{\r\n\t\tArraySegment<byte> arraySegment = packet.read.BytesSegmentWithSize(1048576u);\r\n\t\tif (arraySegment.Count != 0 && arraySegment.Count <= ConVar.Server.maxpacketsize_voicedata && Interface.CallHook(\"OnPlayerVoice\", basePlayer, arraySegment) == null)\r\n\t\t{\r\n\t\t\tbasePlayer.OnReceivedVoice(arraySegment);\r\n\t\t}\r\n\t}\r\n}\r\n"
     },
     {
       "Type": 0,
