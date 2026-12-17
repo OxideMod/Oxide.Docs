@@ -2246,7 +2246,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t{\r\n\t\trpc.player.ShowToast(GameTip.Styles.Red_Normal, WaitForVendingMessage, false);\r\n\t}\r\n\telse\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnBuyVendingItem\", this, rpc.player, num, num2) != null)\r\n\t\t{\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tint num3 = 0;\r\n\t\tfor (int i = 0; i < sellOrders.sellOrders.Count; i++)\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t{\r\n\t\trpc.player.ShowToast(GameTip.Styles.Red_Normal, WaitForVendingMessage, false);\r\n\t}\r\n\telse\r\n\t{\r\n\t\tif (Interface.CallHook(\"OnBuyVendingItem\", this, rpc.player, num, num2) != null)\r\n\t\t{\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tint num3 = 0;\r\n\t\tint num4 = -1;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -3653,7 +3653,7 @@
           "rpc": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "private void ClearList(RPCMessage rpc)\r\n{\r\n\tBasePlayer player = rpc.player;\r\n\tif (!(player == null) && !booting && !IsOnline() && player.CanBuild() && Interface.CallHook(\"OnTurretClearList\", this, rpc.player) == null)\r\n\t{\r\n\t\tauthorizedPlayers.Clear();\r\n\t\tauthDirty = true;\r\n\t\tFacepunch.Rust.Analytics.Azure.OnEntityAuthChanged(this, rpc.player, authorizedPlayers, \"clear\", rpc.player.userID);\r\n\t\tUpdateMaxAuthCapacity();\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\nprivate void ClearList(RPCMessage rpc)\r\n{\r\n\tBasePlayer player = rpc.player;\r\n\tif (!(player == null) && !booting && !IsOnline() && player.CanBuild() && Interface.CallHook(\"OnTurretClearList\", this, rpc.player) == null)\r\n\t{\r\n\t\tauthorizedPlayers.Clear();\r\n\t\tauthDirty = true;\r\n\t\tFacepunch.Rust.Analytics.Azure.OnEntityAuthChanged(this, rpc.player, authorizedPlayers, \"clear\", rpc.player.userID);\r\n\t\tUpdateMaxAuthCapacity();\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -7144,7 +7144,7 @@
         "ReturnType": "bool",
         "Arguments": {}
       },
-      "CodeAfterInjection": "//---\r\n\t\tdeepSeaManager.DoOpenNotification();\r\n\t\tPlanterBoxStatic.OnDeepSeaSpawned();\r\n\t\tSeagullGroup.OnDeepSeaSpawned();\r\n\t\tFacepunch.Rust.Analytics.Azure.OnDeepSeaToggled(toggle: true);\r\n\t\tLog(\"Done!\");\r\n\t\tInterface.CallHook(\"OnDeepSeaOpened\", deepSeaManager);\r\n\t\treturn false;\r\n\t}\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tgameMode.OnDeepSeaSpawned();\r\n\t\t}\r\n\t\tFacepunch.Rust.Analytics.Azure.OnDeepSeaToggled(toggle: true);\r\n\t\tLog(\"Done!\");\r\n\t\tInterface.CallHook(\"OnDeepSeaOpened\", deepSeaManager);\r\n\t\treturn false;\r\n\t}\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -9302,7 +9302,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "public void AnswerPhone(BaseEntity.RPCMessage msg)\r\n{\r\n\tif (serverState == Telephone.CallState.Ringing && !(activeOtherPhoneController == null) && activeOtherPhoneController.serverState == Telephone.CallState.Dialing && !(activeOtherPhoneController.activeOtherPhoneController != this) && CanBecomeUser(msg.player) && Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t{\r\n\t\tif (IsInvoking(TimeOutDialing))\r\n\t\t{\r\n\t\t\tCancelInvoke(TimeOutDialing);\r\n\t\t}\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tif (IsInvoking(TimeOutDialing))\r\n\t\t{\r\n\t\t\tCancelInvoke(TimeOutDialing);\r\n\t\t}\r\n\t\tBasePlayer player = msg.player;\r\n\t\tif (Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t\t{\r\n\t\t\tUpdateServerPlayer(player);\r\n\t\t\tBeginCall();\r\n\t\t\tactiveOtherPhoneController.BeginCall();\r\n\t\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -9479,7 +9479,7 @@
           "msg": "BaseEntity.RPCMessage"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t}\r\n\t\tBasePlayer player = msg.player;\r\n\t\tUpdateServerPlayer(player);\r\n\t\tBeginCall();\r\n\t\tactiveOtherPhoneController.BeginCall();\r\n\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n\t}\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tif (Interface.CallHook(\"OnPhoneAnswer\", this, activeOtherPhoneController) == null)\r\n\t\t{\r\n\t\t\tUpdateServerPlayer(player);\r\n\t\t\tBeginCall();\r\n\t\t\tactiveOtherPhoneController.BeginCall();\r\n\t\t\tInterface.CallHook(\"OnPhoneAnswered\", this, activeOtherPhoneController);\r\n\t\t}\r\n\t}\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -12044,7 +12044,9 @@
         "artist": "BasePlayer",
         "headPng": "byte[]",
         "bodyPng": "byte[]",
-        "moderate": "bool"
+        "moderate": "bool",
+        "headOriginal": "byte[]",
+        "bodyOriginal": "byte[]"
       },
       "ReturnBehavior": 0,
       "TargetType": "BasePlayer",
@@ -12056,10 +12058,12 @@
           "artist": "BasePlayer",
           "headPng": "byte[]",
           "bodyPng": "byte[]",
+          "headOriginal": "byte[]",
+          "bodyOriginal": "byte[]",
           "moderate": "bool"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\tif (tattooBodyCrc != num2)\r\n\t\t{\r\n\t\t\tUGCModeration.Send(artist, this, \"tattoo\", tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\r\n\t\t}\r\n\t}\r\n\tInterface.CallHook(\"OnTattooApplied\", this, artist, headPng, bodyPng, moderate);\r\n}\r\n\r\n"
+      "CodeAfterInjection": "//---\r\n\t\tif (tattooBodyCrc != num2)\r\n\t\t{\r\n\t\t\tUGCModeration.Send(artist, this, \"tattoo\", tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\r\n\t\t}\r\n\t}\r\n\tInterface.CallHook(\"OnTattooApplied\", this, artist, headPng, bodyPng, moderate, headOriginal, bodyOriginal);\r\n}\r\n\r\n"
     },
     {
       "Type": 0,
@@ -12327,7 +12331,7 @@
           "player": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "public void AwardGift(BasePlayer player)\r\n{\r\n\tif (Interface.CallHook(\"OnAdventGiftAward\", this, player) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tDateTime now = DateTime.Now;\r\n\tint num = ((overrideAdventCalendarDay > 0) ? overrideAdventCalendarDay : now.Day) - startDay;\r\n//---\r\n"
+      "CodeAfterInjection": "public void AwardGift(BasePlayer player)\r\n{\r\n\tif (Interface.CallHook(\"OnAdventGiftAward\", this, player) != null)\r\n\t{\r\n\t\treturn;\r\n\t}\r\n\tDateTime now = DateTime.Now;\r\n\tint num = ((overrideAdventCalendarDay > 0) ? overrideAdventCalendarDay : now.Day);\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -12367,7 +12371,7 @@
           "player": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "public bool WasAwardedTodaysGift(BasePlayer player)\r\n{\r\n\tobject obj = Interface.CallHook(\"CanBeAwardedAdventGift\", this, player);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn !(bool)obj;\r\n\t}\r\n\tif (!playerRewardHistory.ContainsKey(player.userID))\r\n//---\r\n"
+      "CodeAfterInjection": "public bool WasAwardedTodaysGift(BasePlayer player)\r\n{\r\n\tobject obj = Interface.CallHook(\"CanBeAwardedAdventGift\", this, player);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn !(bool)obj;\r\n\t}\r\n\tint adventCalendarLastClaimedDay = player.State.adventCalendarLastClaimedDay;\r\n//---\r\n"
     },
     {
       "Type": 0,
@@ -15304,7 +15308,7 @@
           "ply": "BasePlayer"
         }
       },
-      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tDebug.LogWarning(\"[BoatAI] Invalid target: \" + ply.displayName + \" not valid attack target\");\r\n\t\t}\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"IOnNpcTarget\", this, ply);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tbool flag = Roaming && TerrainTexturing.Instance.GetCoarseDistanceToShore(ply.transform.position) > -50f;\r\n//---\r\n"
+      "CodeAfterInjection": "//---\r\n\t\t{\r\n\t\t\tDebug.LogWarning(\"[BoatAI] Invalid target: \" + ply.displayName + \" too high up to engage\");\r\n\t\t}\r\n\t\treturn false;\r\n\t}\r\n\tobject obj = Interface.CallHook(\"IOnNpcTarget\", this, ply);\r\n\tif (obj is bool)\r\n\t{\r\n\t\treturn (bool)obj;\r\n\t}\r\n\tbool flag = Roaming && TerrainTexturing.Instance.GetCoarseDistanceToShore(ply.transform.position) > -50f;\r\n//---\r\n"
     },
     {
       "Type": 0,
